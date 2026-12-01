@@ -10,11 +10,11 @@ struct PremiumPrompt {
 
     static let addPet = PremiumPrompt(
         title: "Unlock More for Your Pets!",
-        message: "Your free plan includes one pet profile. Upgrade to PetCare 360 Premium to add more pets and manage your entire furry family.")
+        message: "An active PetCare 360 Premium subscription includes unlimited pet profiles. Subscribe to add more pets and manage your entire pet family.")
 
     static let restorePet = PremiumPrompt(
         title: "Unlock More for Your Pets!",
-        message: "Your free plan includes one active pet profile, and this archived pet would be a second one. Upgrade to PetCare 360 Premium to restore it — your archived pet and its records are kept safe either way.")
+        message: "Restoring an archived pet requires an active PetCare 360 Premium subscription. Subscribe to restore it — your archived pet and its records are kept safe either way.")
 
     static let householdMembers = PremiumPrompt(
         title: "Care Together with Premium",
@@ -26,7 +26,7 @@ struct PremiumPrompt {
 
     static let premiumFeature = PremiumPrompt(
         title: "A Premium Feature",
-        message: "This is a PetCare 360 Premium feature. Your existing records stay fully visible, editable and deletable on the free plan — upgrading unlocks creating and exporting with this feature.")
+        message: "This is a PetCare 360 Premium feature. Your existing records stay fully visible, editable and deletable — an active subscription unlocks creating and exporting with this feature.")
 
     static let savedBrands = PremiumPrompt(
         title: "Recall Tracking Is Premium",

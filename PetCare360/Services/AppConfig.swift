@@ -74,7 +74,7 @@ enum PremiumFeature: String, CaseIterable {
 }
 
 /// The benefits the paywall may advertise: only features that are
-/// genuinely implemented AND differentiated from the free plan
+/// genuinely implemented AND differentiated for subscribers
 /// (v1.2.4 accuracy pass). Full medication history and unlimited
 /// medical records are available to everyone, so they are not sold
 /// as Premium benefits.
@@ -103,11 +103,11 @@ enum EntitlementPolicy {
     }
     /// Full access = a verified Apple subscription entitlement,
     /// nothing else (subscription-only model, 2026-11-08). The
-    /// entitlement already includes the introductory free trial,
-    /// the billing grace period and a cancelled-but-unexpired
-    /// subscription, because StoreManager derives it from
-    /// StoreKit's verified current entitlements and subscription
-    /// statuses. There is no app-managed trial and no free tier.
+    /// entitlement already includes the billing grace period and
+    /// a cancelled-but-unexpired subscription, because
+    /// StoreManager derives it from StoreKit's verified current
+    /// entitlements and subscription statuses. There is no free
+    /// trial and no free tier.
     static func hasAccess(isPremium: Bool) -> Bool {
         isPremium
     }

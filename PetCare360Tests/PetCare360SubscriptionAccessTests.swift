@@ -441,3 +441,35 @@ final class PetCare360RestoreOutcomeTests: XCTestCase {
         XCTAssertNil(restoreOutcome)
     }
 }
+
+/// Copy-accuracy tests for the premium prompts (no-trial,
+/// no-free-plan model, 2026-12-01): no prompt may promise a free
+/// plan or a free trial, and the restriction prompts must state
+/// that a subscription is required.
+final class PetCare360PremiumPromptCopyTests: XCTestCase {
+
+    private var allPrompts: [PremiumPrompt] {
+        [.addPet, .restorePet, .householdMembers, .documentStorage, .premiumFeature, .savedBrands]
+    }
+
+    func testPremiumPromptsContainNoFreePlanOrTrialPromises() {
+        for prompt in allPrompts {
+            let text = (prompt.title + " " + prompt.message).lowercased()
+            XCTAssertFalse(text.contains("free plan"),
+                           "Prompt must not mention a free plan: \(prompt.message)")
+            XCTAssertFalse(text.contains("free trial"),
+                           "Prompt must not promise a free trial: \(prompt.message)")
+            XCTAssertFalse(text.contains("7-day"),
+                           "Prompt must not mention a 7-day trial: \(prompt.message)")
+        }
+    }
+
+    func testRestrictionPromptsStateSubscriptionIsRequired() {
+        XCTAssertTrue(PremiumPrompt.addPet.message.lowercased().contains("subscription"),
+                      "addPet must say a subscription is required: \(PremiumPrompt.addPet.message)")
+        XCTAssertTrue(PremiumPrompt.restorePet.message.lowercased().contains("subscription"),
+                      "restorePet must say a subscription is required: \(PremiumPrompt.restorePet.message)")
+        XCTAssertTrue(PremiumPrompt.premiumFeature.message.lowercased().contains("subscription"),
+                      "premiumFeature must say a subscription is required: \(PremiumPrompt.premiumFeature.message)")
+    }
+}

@@ -7,10 +7,10 @@ import os
 ///
 /// As of the subscription-only model (2026-11-08) there is no
 /// app-managed trial and no free tier: the app is unlocked solely by
-/// a verified Apple subscription entitlement (which includes the
-/// introductory 7-day free trial configured in App Store Connect,
-/// Apple's billing grace period, and a cancelled-but-unexpired
-/// subscription). The decision is computed by
+/// a verified Apple subscription entitlement (which includes
+/// Apple's billing grace period and a cancelled-but-unexpired
+/// subscription). PetCare 360 offers no free trial. The decision
+/// is computed by
 /// `SubscriptionAccessPolicy` from verified data —
 /// `Transaction.currentEntitlements` plus
 /// `Product.SubscriptionInfo.status` — and re-checked at launch, on
@@ -27,11 +27,6 @@ final class StoreManager: ObservableObject {
     /// completes, so the app can never flash unlocked — or locked —
     /// on a guess.
     @Published private(set) var accessState: SubscriptionAccessState = .unknown
-    /// Per-product introductory-offer eligibility as reported by
-    /// StoreKit for this Apple ID. The subscription screens use it
-    /// to offer the 7-day free trial ONLY to users Apple will
-    /// actually grant it to.
-    @Published private(set) var introOfferEligible: [String: Bool] = [:]
     @Published private(set) var isLoading = false
     /// True once a product load has been attempted at least once, so
     /// the paywall can distinguish "still loading" from "loaded but
@@ -96,7 +91,7 @@ final class StoreManager: ObservableObject {
     }
 
     /// True only while a verified entitlement is active (paid,
-    /// free-trial, grace-period, or cancelled-but-unexpired).
+    /// grace-period, or cancelled-but-unexpired).
     var isPremium: Bool { accessState.hasAccess }
 
     /// What feature gates use. In the subscription-only model this
@@ -138,44 +133,18 @@ final class StoreManager: ObservableObject {
             // as an endless loading loop.
             products = try await Product.products(for: PremiumProduct.all)
                 .sorted { $0.price < $1.price }
-            // Introductory-offer eligibility is per Apple ID and is
-            // decided by Apple; refresh it with the products so the
-            // subscription screens never promise a trial Apple will
-            // not grant (e.g. to a returning subscriber).
-            var eligibility: [String: Bool] = [:]
-            for product in products {
-                if let subscription = product.subscription {
-                    eligibility[product.id] = await subscription.isEligibleForIntroOffer
-                }
-            }
-            introOfferEligible = eligibility
             // OBSERVED CATALOGUE: these lines record what StoreKit
-            // actually served this launch — product IDs, prices,
-            // introductory offers, eligibility — for correlation
-            // with the workflow's runner-side storekitd evidence.
-            // They do NOT prove where the products came from:
-            // the local PetCare360.storekit and App Store Connect
-            // both configure the same products with the same
-            // 7-day free-trial offers, so an observed freeTrial/P7D
-            // offer is consistent with either source.
+            // actually served this launch — product IDs and prices —
+            // for correlation with the workflow's runner-side
+            // storekitd evidence. They do NOT prove where the
+            // products came from: the local PetCare360.storekit and
+            // App Store Connect configure the same products.
             for product in products {
-                let offer = product.subscription?.introductoryOffer
-                let offerText = offer.map { "\($0.paymentMode == .freeTrial ? "freeTrial" : "other")/value:\($0.period.value)/unit:\(String(describing: $0.period.unit))" } ?? "none"
-                Self.log.info("Product loaded: \(product.id, privacy: .public) price \(product.displayPrice, privacy: .public) introOffer \(offerText, privacy: .public) eligible \(eligibility[product.id] ?? false)")
+                Self.log.info("Product loaded: \(product.id, privacy: .public) price \(product.displayPrice, privacy: .public)")
             }
         } catch {
             loadError = "Subscription plans could not be loaded. Please check your connection and try again."
         }
-    }
-
-    /// Whether starting `product` would begin its introductory FREE
-    /// trial for this user: the product must carry a free-trial
-    /// introductory offer AND Apple must report this Apple ID as
-    /// eligible for it.
-    func offersFreeTrial(_ product: Product) -> Bool {
-        guard let offer = product.subscription?.introductoryOffer,
-              offer.paymentMode == .freeTrial else { return false }
-        return introOfferEligible[product.id] ?? false
     }
 
     /// Returns true only when a verified transaction left the user
@@ -301,8 +270,7 @@ final class StoreManager: ObservableObject {
     /// Rebuilds the access decision from Apple-verified data only.
     /// Called at launch, on foreground return (ContentView), after
     /// purchases and restores, and for every transaction update
-    /// (renewals, trial conversion, expiry, revocation, billing
-    /// state changes).
+    /// (renewals, expiry, revocation, billing state changes).
     ///
     /// Returns whether the refreshed picture is VERIFIED. It is
     /// false only when the subscription-status read failed AND no

@@ -198,7 +198,7 @@ struct StorageErrorView: View {
             Text("PetCare 360 couldn't open its stored data")
                 .font(.headline)
                 .multilineTextAlignment(.center)
-            Text("The app couldn't open its database, so saving new information isn't possible right now. Tap Try Again first. If it keeps failing, you can reset the database — that deletes the local copy of your PetCare data on this device and starts fresh. Anything already synced to your iCloud account is not touched by a reset.")
+            Text("The app couldn't open its database, so saving new information isn't possible right now. Tap Try Again first. If it keeps failing, you can reset the database — that deletes your PetCare data on this device and starts fresh. Your data is stored only on this device, so a reset cannot be undone.")
                 .font(.subheadline)
                 .foregroundStyle(PCColor.secondaryText)
                 .multilineTextAlignment(.center)
@@ -223,7 +223,7 @@ struct StorageErrorView: View {
                     }
                     Button("Cancel", role: .cancel) {}
                 } message: {
-                    Text("This deletes the PetCare database stored on this device. Data in your iCloud account is not deleted.")
+                    Text("This deletes the PetCare database stored on this device. Your data is stored nowhere else, so it cannot be recovered afterwards.")
                 }
             Text(message)
                 .font(.caption2)

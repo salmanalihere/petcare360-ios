@@ -174,7 +174,8 @@ final class PetCare360UITests: XCTestCase {
     /// stops at the mandatory gate; the test passes it honestly,
     /// through the app's own gate UI and Apple's confirmation,
     /// against the scheme's local StoreKit configuration (the
-    /// Monthly plan's 7-day free trial; nothing is charged).
+    /// Monthly plan at its StoreKit price; PetCare 360 offers no
+    /// free trial).
     ///
     /// Failure discipline (learned from run 6aef9529, where the
     /// purchase reached the REAL App Store): an Apple Account
@@ -200,13 +201,10 @@ final class PetCare360UITests: XCTestCase {
             return
         }
         monthlyPlan.tap()
-        // The call-to-action offers the free trial only when
-        // Apple reports this environment eligible; otherwise it
-        // is the plain Subscribe button. Accept either real
-        // label — both start the same genuine purchase.
+        // The call-to-action is the Subscribe button — PetCare
+        // 360 offers no free trial, so there is no trial label.
         let startPurchase = app.buttons.matching(
-            NSPredicate(format: "label CONTAINS[c] %@ OR label BEGINSWITH[c] %@",
-                        "Start 7-day free trial", "Subscribe,")).firstMatch
+            NSPredicate(format: "label BEGINSWITH[c] %@", "Subscribe,")).firstMatch
         guard startPurchase.waitForExistence(timeout: 5) else {
             XCTFail("The subscription gate's purchase button never appeared after selecting Premium Monthly. Visible gate texts: \(visibleGateTexts()). Hierarchy: \(app.debugDescription)")
             return
@@ -260,7 +258,7 @@ final class PetCare360UITests: XCTestCase {
     /// none of the confirmation labels.
     private func tapStoreKitConfirmationIfPresent() -> Bool {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let confirmations = ["Subscribe", "Start Free Trial", "Confirm", "Buy"]
+        let confirmations = ["Subscribe", "Confirm", "Buy"]
         for host in [app!, springboard] {
             for label in confirmations {
                 if host.alerts.buttons[label].exists {
@@ -478,7 +476,7 @@ final class PetCare360UITests: XCTestCase {
 /// Gate-only UI tests (added 2026-11-10 under the approved
 /// post-Build-20 testing strategy). These tests cover everything
 /// the mandatory subscription gate shows and does BEFORE any
-/// purchase: product loading, prices, trial information, plan
+/// purchase: product loading, prices, billing terms, plan
 /// selection, purchase-button state, Restore Purchases, and the
 /// legal links. They exist because the Codemagic simulator image
 /// cannot complete a StoreKit purchase for a command-line-
@@ -599,13 +597,10 @@ final class PetCare360GateUITests: XCTestCase {
 
     /// The purchase call-to-action, matched exactly as the
     /// journey tests match it: its accessibility label is
-    /// "Start 7-day free trial, <product>, <price> <period>" when
-    /// a trial is offered and "Subscribe, <product>, ..." when
-    /// it is not.
+    /// "Subscribe, <product>, <price> <period>".
     private var purchaseButton: XCUIElement {
         app.buttons.matching(
-            NSPredicate(format: "label CONTAINS[c] %@ OR label BEGINSWITH[c] %@",
-                        "Start 7-day free trial", "Subscribe,")).firstMatch
+            NSPredicate(format: "label BEGINSWITH[c] %@", "Subscribe,")).firstMatch
     }
 
     /// SwiftUI Links surface as link elements on some OS
@@ -619,8 +614,7 @@ final class PetCare360GateUITests: XCTestCase {
     /// Wait for the gate's product content: the plan cards. The
     /// gate's own Retry is tapped once if the load failed or came
     /// back empty (products load from the store, which CI reaches
-    /// — Build 20's logs show both products loading with prices
-    /// and trial offers).
+    /// — Build 20's logs show both products loading with prices).
     @discardableResult
     private func waitForGateContent(timeout: TimeInterval = 60) -> Bool {
         let monthly = planCard("Premium Monthly")
@@ -704,25 +698,31 @@ final class PetCare360GateUITests: XCTestCase {
                       "After tapping Yearly the purchase button should name Premium Yearly again; label was: \(purchaseButton.label)")
     }
 
-    /// The trial/price disclosure under the purchase button is
+    /// The price/billing disclosure under the purchase button is
     /// shown for the selected plan and follows the selection:
-    /// with the 7-day trial offered on both products it reads
-    /// "Free for 7 days, then <price> <period>, ...".
-    func testGateShowsTrialAndPriceDetailsForSelectedPlan() {
+    /// it names the plan's StoreKit price and period and states
+    /// the charge happens at confirmation. PetCare 360 offers no
+    /// free trial (no-trial model, 2026-12-01), so NO text on the
+    /// gate may mention a trial.
+    func testGateShowsPriceAndPeriodDetailsForSelectedPlan() {
         XCTAssertTrue(waitForGateContent(),
                       "The gate never showed its plan cards. Visible gate texts: \(visibleGateTexts())")
         let yearlyCaption = app.staticTexts.matching(
-            NSPredicate(format: "label CONTAINS[c] %@", "Free for 7 days, then")).firstMatch
+            NSPredicate(format: "label CONTAINS[c] %@", "charged to your Apple ID at confirmation")).firstMatch
         XCTAssertTrue(yearlyCaption.waitForExistence(timeout: 10),
-                      "No free-trial disclosure under the purchase button for the default Yearly plan. Visible gate texts: \(visibleGateTexts())")
+                      "No billing disclosure under the purchase button for the default Yearly plan. Visible gate texts: \(visibleGateTexts())")
         XCTAssertTrue(yearlyCaption.label.contains("29.99"),
-                      "The Yearly trial disclosure should name the $29.99 price; text was: \(yearlyCaption.label)")
+                      "The Yearly billing disclosure should name the $29.99 price; text was: \(yearlyCaption.label)")
+        XCTAssertTrue(yearlyCaption.label.contains("per year"),
+                      "The Yearly billing disclosure should name the yearly period; text was: \(yearlyCaption.label)")
+        XCTAssertFalse(visibleGateTexts().lowercased().contains("trial"),
+                       "The gate must not mention a free trial anywhere. Visible gate texts: \(visibleGateTexts())")
         planCard("Premium Monthly").tap()
         let deadline = Date().addingTimeInterval(10)
         var monthlyCaptionOK = false
         while Date() < deadline {
             let caption = app.staticTexts.matching(
-                NSPredicate(format: "label CONTAINS[c] %@", "Free for 7 days, then")).firstMatch
+                NSPredicate(format: "label CONTAINS[c] %@", "charged to your Apple ID at confirmation")).firstMatch
             if caption.exists && caption.label.contains("4.99") && caption.label.contains("per month") {
                 monthlyCaptionOK = true
                 break
@@ -730,7 +730,9 @@ final class PetCare360GateUITests: XCTestCase {
             Thread.sleep(forTimeInterval: 0.5)
         }
         XCTAssertTrue(monthlyCaptionOK,
-                      "After selecting Monthly the trial disclosure should read Free for 7 days, then $4.99 per month. Visible gate texts: \(visibleGateTexts())")
+                      "After selecting Monthly the billing disclosure should read $4.99 per month, charged to your Apple ID at confirmation. Visible gate texts: \(visibleGateTexts())")
+        XCTAssertFalse(visibleGateTexts().lowercased().contains("trial"),
+                       "The gate must not mention a free trial anywhere. Visible gate texts: \(visibleGateTexts())")
     }
 
     /// Purchase-button state before any purchase: present,

@@ -78,10 +78,7 @@ struct CareTeamView: View {
             Section {
                 Text("Manage everyone who helps care for your pets.")
                     .font(.subheadline).foregroundStyle(PCColor.secondaryText)
-                if case .active(_, let expiration, true, _, _) = store.accessState {
-                    Label("Free trial — ends \(expiration?.formatted(date: .abbreviated, time: .omitted) ?? "soon"). Every feature is unlocked.", systemImage: "gift.fill")
-                        .font(.subheadline).foregroundStyle(PCColor.freshGreen)
-                } else if !store.hasPremiumAccess {
+                if !store.hasPremiumAccess {
                     Text("Household coordination is a Premium feature and unlocks when you subscribe.")
                         .font(.subheadline).foregroundStyle(PCColor.secondaryText)
                     Button("See Premium") { showPaywall = true }
@@ -266,7 +263,7 @@ struct MemberEditorView: View {
                 }
                 Toggle("Temporary access", isOn: $temporary)
                 if temporary { DatePicker("Access expires", selection: $expires) }
-                Text("Members are records in your household notebook — they are not separate accounts. Nothing is sent to the person and they cannot accept or view anything. Your records sync privately through your own iCloud account; sharing with other people's accounts is not part of this build.")
+                Text("Members are records in your household notebook — they are not separate accounts. Nothing is sent to the person and they cannot accept or view anything. Your records stay on this device; sharing with other people's accounts is not part of this build.")
                     .font(.caption).foregroundStyle(PCColor.secondaryText)
             }
             .navigationTitle("Add Member")
@@ -481,10 +478,6 @@ struct SettingsView: View {
             Section("Premium") {
                 if store.isPremium {
                     Label("Premium active", systemImage: "checkmark.seal.fill").foregroundStyle(PCColor.freshGreen)
-                    if case .active(_, let expiration, true, _, _) = store.accessState {
-                        Text("You're in your Apple free-trial period, ending \(expiration?.formatted(date: .abbreviated, time: .omitted) ?? "soon"). After that, your subscription continues at the plan price unless you cancel — cancelling keeps access until the end of the trial.")
-                            .font(.caption).foregroundStyle(PCColor.secondaryText)
-                    }
                 } else {
                     // Defensive copy: Settings sits behind the
                     // subscription gate, so this is unreachable in
@@ -618,7 +611,7 @@ struct SettingsView: View {
                 }
                 Button("Import backup (JSON)") { showImporter = true }
                 if !importMessage.isEmpty { Text(importMessage).font(.caption) }
-                Text("Your pets' data is stored on this device and synced privately through your iCloud account (CloudKit) to your other devices signed into the same Apple ID. PetCare 360 collects no analytics and does not track you.")
+                Text("Your pets' data is stored only on this device — it is not synced to iCloud or to any other device. PetCare 360 collects no analytics and does not track you.")
                     .font(.caption).foregroundStyle(PCColor.secondaryText)
             }
             Section("Support") {

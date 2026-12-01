@@ -25,11 +25,11 @@ struct SubscriptionCheckingView: View {
 /// model (2026-11-08). ContentView shows it INSTEAD of the whole
 /// app whenever there is no active Apple subscription entitlement
 /// — there is no close button and no way around it. Starting a
-/// plan goes through Apple's own purchase confirmation sheet,
-/// which applies the introductory 7-day free trial automatically
-/// when App Store Connect offers one and this Apple ID is
-/// eligible. Restore Purchases, subscription management, and the
-/// legal links stay available here, as required while locked.
+/// plan goes through Apple's own purchase confirmation sheet;
+/// payment is charged to the user's Apple ID at confirmation.
+/// PetCare 360 offers no free trial. Restore Purchases,
+/// subscription management, and the legal links stay available
+/// here, as required while locked.
 struct SubscriptionGateView: View {
     @EnvironmentObject private var store: StoreManager
     @State private var selectedID: String = PremiumProduct.yearly
@@ -44,11 +44,6 @@ struct SubscriptionGateView: View {
 
     private var selectedProduct: Product? {
         store.products.first(where: { $0.id == selectedID }) ?? store.products.first
-    }
-
-    private var selectedOffersTrial: Bool {
-        guard let selectedProduct else { return false }
-        return store.offersFreeTrial(selectedProduct)
     }
 
     private var hasBillingIssue: Bool {
@@ -112,7 +107,7 @@ struct SubscriptionGateView: View {
                         productCard(product)
                     }
                     if let selected = selectedProduct {
-                        PCPrimaryButton(title: isPurchasing ? "Processing…" : (selectedOffersTrial ? "Start 7-Day Free Trial" : "Subscribe")) {
+                        PCPrimaryButton(title: isPurchasing ? "Processing…" : "Subscribe") {
                             Task {
                                 isPurchasing = true
                                 await store.purchase(selected)
@@ -120,14 +115,9 @@ struct SubscriptionGateView: View {
                             }
                         }
                         .disabled(isPurchasing)
-                        .accessibilityLabel("\(selectedOffersTrial ? "Start 7-day free trial" : "Subscribe"), \(selected.displayName), \(selected.displayPrice) \(periodText(for: selected))")
-                        if selectedOffersTrial {
-                            Text("Free for 7 days, then \(selected.displayPrice) \(periodText(for: selected)), charged to your Apple ID unless you cancel before the trial ends. The subscription renews automatically; cancel anytime in your Apple ID subscription settings and you keep access until the end of the paid period.")
-                                .font(.caption).foregroundStyle(PCColor.secondaryText)
-                        } else {
-                            Text("\(selected.displayPrice) \(periodText(for: selected)), charged to your Apple ID at confirmation. The subscription renews automatically unless cancelled at least 24 hours before the end of the current period. Cancel anytime in your Apple ID subscription settings and you keep access until the end of the paid period.")
-                                .font(.caption).foregroundStyle(PCColor.secondaryText)
-                        }
+                        .accessibilityLabel("Subscribe, \(selected.displayName), \(selected.displayPrice) \(periodText(for: selected))")
+                        Text("\(selected.displayPrice) \(periodText(for: selected)), charged to your Apple ID at confirmation. The subscription renews automatically unless cancelled at least 24 hours before the end of the current period. Cancel anytime in your Apple ID subscription settings and you keep access until the end of the paid period.")
+                            .font(.caption).foregroundStyle(PCColor.secondaryText)
                     }
                 }
 
@@ -173,13 +163,8 @@ struct SubscriptionGateView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(product.displayName).font(.headline).foregroundStyle(PCColor.charcoal)
-                    if store.offersFreeTrial(product) {
-                        Text("7-day free trial, then \(product.displayPrice) \(periodText(for: product))")
-                            .font(.caption).foregroundStyle(PCColor.freshGreen)
-                    } else {
-                        Text(periodText(for: product).capitalized)
-                            .font(.caption).foregroundStyle(PCColor.secondaryText)
-                    }
+                    Text(periodText(for: product).capitalized)
+                        .font(.caption).foregroundStyle(PCColor.secondaryText)
                 }
                 Spacer()
                 Text(product.displayPrice).font(.headline).foregroundStyle(PCColor.deepTeal)

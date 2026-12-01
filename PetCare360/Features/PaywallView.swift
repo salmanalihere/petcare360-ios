@@ -61,18 +61,7 @@ struct PaywallView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    if case .active(_, let expiration, true, _, _) = store.accessState {
-                        // The current period is the introductory
-                        // FREE trial from App Store Connect (Apple's
-                        // offer, not an app-managed countdown).
-                        VStack(alignment: .leading, spacing: 4) {
-                            Label("Free trial active", systemImage: "gift.fill")
-                                .font(.headline).foregroundStyle(PCColor.deepTeal)
-                            Text("Your Apple free trial ends \(expiration?.formatted(date: .abbreviated, time: .omitted) ?? "soon"). After that your subscription continues at the plan price unless you cancel — cancelling keeps your access until the end of the trial.")
-                                .font(.subheadline).foregroundStyle(PCColor.secondaryText)
-                        }
-                        .pcCard()
-                    } else if case .inactive(let billingIssue) = store.accessState, billingIssue {
+                    if case .inactive(let billingIssue) = store.accessState, billingIssue {
                         VStack(alignment: .leading, spacing: 4) {
                             Label("Billing problem", systemImage: "exclamationmark.triangle.fill")
                                 .font(.headline).foregroundStyle(PCColor.errorRed)

@@ -857,7 +857,7 @@ struct HealthChartsView: View {
         List {
             Section("Weight History") {
                 if !store.hasPremiumAccess {
-                    Label("Advanced health charts are a Premium feature. Your weight history below stays fully available on the free plan.", systemImage: "lock")
+                    Label("Advanced health charts are a Premium feature. Your weight history below stays fully available.", systemImage: "lock")
                         .font(.subheadline).foregroundStyle(PCColor.secondaryText)
                 } else if weightPoints.count < 2 {
                     Text("Add at least two weight observations to see the chart.").foregroundStyle(PCColor.secondaryText)
