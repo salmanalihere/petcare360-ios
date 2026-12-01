@@ -57,7 +57,7 @@ final class PetCare360PremiumTests: XCTestCase {
             XCTAssertFalse(prompt.title.isEmpty)
             XCTAssertFalse(prompt.message.isEmpty)
         }
-        XCTAssertTrue(PremiumPrompt.addPet.message.contains("one pet"))
+        XCTAssertTrue(PremiumPrompt.addPet.message.contains("unlimited pet profiles"))
     }
 
     // MARK: Entitlement source of truth
