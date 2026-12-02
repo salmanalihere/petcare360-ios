@@ -134,6 +134,7 @@
 		B00000000000000000000105 /* PetCare360.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PetCare360.entitlements; sourceTree = "<group>"; };
 		B00000000000000000000109 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		B00000000000000000000111 /* PetCare360.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = PetCare360.storekit; sourceTree = "<group>"; };
+		B00000000000000000000125 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B00000000000000000009905 /* PetCare360StoreKitDiagnosticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PetCare360StoreKitDiagnosticsTests.swift; sourceTree = "<group>"; };
 		B00000000000000000009907 /* PetCare360NotificationReliabilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PetCare360NotificationReliabilityTests.swift; sourceTree = "<group>"; };
 		B00000000000000000009909 /* PetCare360ApprovedFixesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PetCare360ApprovedFixesTests.swift; sourceTree = "<group>"; };
@@ -154,7 +155,7 @@
 /* Begin PBXGroup section */
 		B00000000000000000009005 = {isa = PBXGroup; children = (B00000000000000000009007 /* PetCare360 */, B00000000000000000009008 /* PetCare360Tests */, B00000000000000000009018 /* PetCare360UITests */, B00000000000000000009006 /* Products */); sourceTree = "<group>"; };
 		B00000000000000000009006 /* Products */ = {isa = PBXGroup; children = (B00000000000000000009003 /* PetCare360.app */, B00000000000000000009004 /* PetCare360Tests.xctest */, B00000000000000000009019 /* PetCare360UITests.xctest */); name = Products; sourceTree = "<group>"; };
-		B00000000000000000009007 /* PetCare360 */ = {isa = PBXGroup; children = (B00000000000000000000001 /* ContentView.swift */, B00000000000000000000039 /* PetCare360App.swift */, B00000000000000000009201 /* DesignSystem */, B00000000000000000009202 /* Features */, B00000000000000000009203 /* Models */, B00000000000000000009204 /* Services */, B00000000000000000000105 /* PetCare360.entitlements */, B00000000000000000000107 /* Assets.xcassets */, B00000000000000000000109 /* PrivacyInfo.xcprivacy */, B00000000000000000000111 /* PetCare360.storekit */, B00000000000000000000113 /* petcare-bird.wav */, B00000000000000000000115 /* petcare-cat.wav */, B00000000000000000000117 /* petcare-chime.wav */, B00000000000000000000119 /* petcare-dog.wav */, B00000000000000000000121 /* petcare-horse.wav */, B00000000000000000000123 /* petcare-rabbit.wav */); path = PetCare360; sourceTree = "<group>"; };
+		B00000000000000000009007 /* PetCare360 */ = {isa = PBXGroup; children = (B00000000000000000000001 /* ContentView.swift */, B00000000000000000000039 /* PetCare360App.swift */, B00000000000000000009201 /* DesignSystem */, B00000000000000000009202 /* Features */, B00000000000000000009203 /* Models */, B00000000000000000009204 /* Services */, B00000000000000000000105 /* PetCare360.entitlements */, B00000000000000000000107 /* Assets.xcassets */, B00000000000000000000109 /* PrivacyInfo.xcprivacy */, B00000000000000000000111 /* PetCare360.storekit */, B00000000000000000000125 /* Info.plist */, B00000000000000000000113 /* petcare-bird.wav */, B00000000000000000000115 /* petcare-cat.wav */, B00000000000000000000117 /* petcare-chime.wav */, B00000000000000000000119 /* petcare-dog.wav */, B00000000000000000000121 /* petcare-horse.wav */, B00000000000000000000123 /* petcare-rabbit.wav */); path = PetCare360; sourceTree = "<group>"; };
 		B00000000000000000009201 /* DesignSystem */ = {isa = PBXGroup; children = (B00000000000000000000003 /* Theme.swift */); path = DesignSystem; sourceTree = "<group>"; };
 		B00000000000000000009202 /* Features */ = {isa = PBXGroup; children = (B00000000000000000000005 /* AppIcons.swift */, B00000000000000000000007 /* CareView.swift */, B00000000000000000000013 /* FamilyView.swift */, B00000000000000000000015 /* HomeView.swift */, B00000000000000000000017 /* OnboardingView.swift */, B00000000000000000000019 /* PaywallView.swift */, B00000000000000000000021 /* PersonalizationViews.swift */, B00000000000000000000023 /* PetsView.swift */, B00000000000000000000025 /* PremiumPrompt.swift */, B00000000000000000000027 /* RecordsView.swift */, B00000000000000000009501 /* SubscriptionGateView.swift */); path = Features; sourceTree = "<group>"; };
 		B00000000000000000009203 /* Models */ = {isa = PBXGroup; children = (B00000000000000000000029 /* FinanceModels.swift */, B00000000000000000000031 /* HealthModels.swift */, B00000000000000000000033 /* HouseholdModels.swift */, B00000000000000000000035 /* MedicationModels.swift */, B00000000000000000000037 /* PetModels.swift */); path = Models; sourceTree = "<group>"; };
@@ -218,9 +219,9 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CURRENT_PROJECT_VERSION = 20;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PetCare360/Info.plist;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "PetCare 360 accesses your photo library only for pet photos and document images you choose.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UILaunchStoryboardName = "";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 1.2.8;
@@ -241,9 +242,9 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CURRENT_PROJECT_VERSION = 20;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PetCare360/Info.plist;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "PetCare 360 accesses your photo library only for pet photos and document images you choose.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UILaunchStoryboardName = "";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 1.2.8;
